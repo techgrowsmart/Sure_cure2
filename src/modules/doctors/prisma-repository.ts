@@ -1,12 +1,8 @@
 import "server-only";
-import { prisma } from "@/lib/db/prisma";
-import { EntityType } from "@/generated/prisma/enums";
-import type { DemoDoctor } from "@/data/demo/doctors";
+import type { Provider } from "@/types";
+import { mockDoctors } from "@/data/mockDoctors";
 
-const specialtyIds: Record<string, string> = { "General Physician": "general-physician", Cardiology: "cardiology", Dermatology: "dermatology", Pediatrics: "pediatric-medicine", Orthopedics: "orthopedic-surgery", Neurology: "neurology", ENT: "ent-surgery", Gynecology: "obstetrics-gynecology", Gastroenterology: "gastroenterology", Pulmonology: "pulmonology", Psychiatry: "psychiatry", Ophthalmology: "ophthalmology", Dentistry: "dentistry", Endocrinology: "endocrinology", Nephrology: "nephrology", Urology: "urology", Oncology: "oncology", Rheumatology: "rheumatology", Physiotherapy: "physiotherapist" };
-const modeLabels = { IN_PERSON: "In-person", VIDEO: "Video Consultation", HOME_VISIT: "Home Visit" } as const;
-
-export async function listDoctorsFromDatabase(limit = 60, offset = 0): Promise<DemoDoctor[]> {
-  const rows = await prisma.professionalProfile.findMany({ where: { entityType: { in: [EntityType.DOCTOR, EntityType.ALLIED_HEALTH] }, user: { status: "ACTIVE" } }, orderBy: [{ verified: "desc" }, { user: { displayName: "asc" } }], skip: offset, take: Math.min(limit, 100), include: { user: true, reviews: { select: { rating: true } }, affiliations: { where: { primary: true }, take: 1, include: { organization: { select: { name: true } } } }, availability: { orderBy: [{ weekday: "asc" }, { startMinute: "asc" }], take: 1 } } });
-  return rows.map((profile) => { const specialty = profile.specialties[0] ?? profile.title; const reviewCount = profile.reviews.length; const rating = reviewCount ? profile.reviews.reduce((total, item) => total + item.rating, 0) / reviewCount : 0; return { id: profile.userId, name: profile.user.displayName, role: profile.entityType === EntityType.ALLIED_HEALTH ? "therapist" : "doctor", image: profile.user.avatarUrl ?? undefined, specialty, specializationId: specialtyIds[specialty] ?? specialty.toLowerCase().replace(/[^a-z0-9]+/g, "-"), medicalSystemId: profile.medicalSystem ?? "allopathic", rating: Number(rating.toFixed(1)), reviewCount, verified: profile.verified, latitude: profile.latitude, longitude: profile.longitude, location: `${profile.user.city}, ${profile.user.state}`, experienceYears: profile.experienceYears, consultationFee: profile.consultationFee ?? 0, languages: profile.languages, consultationModes: profile.consultationModes.map((mode) => modeLabels[mode]), bio: profile.bio, tags: profile.specialties.slice(0, 2), nextAvailableSlot: profile.availability.length ? "Available Today" : "Contact for availability", facility: profile.affiliations[0]?.organization.name ?? "Independent Practice", dataOrigin: "synthetic-demo", whatsappContact: profile.whatsappEnabled && profile.whatsappNumber ? { whatsappNumber: profile.whatsappNumber, whatsappVerified: profile.verified, whatsappBusiness: false, patientContactEnabled: true } : undefined }; });
+// Database functionality removed - using mock data only
+export async function listDoctorsFromDatabase(limit = 60, offset = 0): Promise<Provider[]> {
+  return mockDoctors.slice(offset, offset + limit);
 }

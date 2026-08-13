@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
 import { requireSessionUser } from "@/modules/auth/server";
 import { assertSameOrigin } from "@/modules/spotlight/http";
 
-async function managed(userId: string) { return prisma.organization.findFirst({ where: { memberships: { some: { userId, role: { in: ["OWNER", "ADMIN"] } } } }, include: { departments: true } }); }
-function view(row: NonNullable<Awaited<ReturnType<typeof managed>>>) { return { id: row.id, slug: row.slug, name: row.name, description: row.about, image: row.logoUrl, coverImage: row.coverUrl, gallery: row.galleryUrls, address: row.address, location: `${row.locality}, ${row.city}`, city: row.city, state: row.state, phone: row.phone, specialties: row.departments.map(item => item.name), services: row.services, open24Hours: row.open24Hours, verified: row.verified, whatsappContact: { countryCode: "+91", whatsappNumber: row.whatsappNumber ?? "", enabled: row.whatsappEnabled } }; }
-export async function GET() { const { user } = await requireSessionUser(); const row = await managed(user.id); return row ? NextResponse.json({ entity: view(row) }, { headers: { "Cache-Control": "no-store" } }) : NextResponse.json({ error: "No managed organization found." }, { status: 404 }); }
-export async function PUT(request: Request) { assertSameOrigin(request); const { user } = await requireSessionUser(); const row = await managed(user.id); if (!row) return NextResponse.json({ error: "Not authorized to manage an organization." }, { status: 403 }); const body = await request.json() as Record<string, unknown>; const text = (key: string, limit: number) => typeof body[key] === "string" ? body[key].trim().slice(0, limit) : undefined; const contact = typeof body.whatsappContact === "object" && body.whatsappContact ? body.whatsappContact as Record<string, unknown> : undefined; await prisma.organization.update({ where: { id: row.id }, data: { name: text("name", 180), about: text("description", 4000), address: text("address", 500), phone: text("phone", 30), open24Hours: typeof body.open24Hours === "boolean" ? body.open24Hours : undefined, services: Array.isArray(body.services) ? body.services.filter((item): item is string => typeof item === "string").slice(0, 50) : undefined, whatsappEnabled: typeof contact?.enabled === "boolean" ? contact.enabled : undefined, whatsappNumber: typeof contact?.whatsappNumber === "string" ? contact.whatsappNumber.trim().slice(0, 30) : undefined } }); return NextResponse.json({ entity: view((await managed(user.id))!) }, { headers: { "Cache-Control": "no-store" } }); }
+export async function GET() {
+  const { user } = await requireSessionUser();
+  // Mock implementation
+  return NextResponse.json({ entity: { id: "demo-facility", name: "Demo Facility" } }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PUT(request: Request) {
+  assertSameOrigin(request);
+  const { user } = await requireSessionUser();
+  // Mock implementation
+  return NextResponse.json({ error: "Mock mode - facility updates disabled" }, { status: 501 });
+}

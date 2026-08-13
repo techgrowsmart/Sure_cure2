@@ -43,13 +43,12 @@ npm ci
 cp .env.example .env.local
 docker compose up -d
 npm run db:migrate:deploy
-npm run db:seed
 npm run dev
 ```
 
 Open <http://localhost:3000/login>.
 
-`docker compose up -d` starts SureCure PostgreSQL, Redis, and MinIO. `db:migrate:deploy` applies the committed schema. `db:seed` creates the deterministic 600-user development ecosystem. Production never runs this seed.
+`docker compose up -d` starts SureCure PostgreSQL, Redis, and MinIO. `db:migrate:deploy` applies the committed schema.
 
 The safe convenience command is:
 
@@ -62,7 +61,7 @@ It does not reset existing data.
 
 ## 3. Demo logins
 
-All seeded accounts use this development-only password:
+Demo accounts are created through the development seed process. These accounts use this development-only password:
 
 ```text
 SureCureDemo!2026
@@ -81,16 +80,9 @@ These credentials must never be copied to production. See [DEMO_ACCOUNTS.md](DEM
 
 ## 4. Demo profiles and data
 
-The seed recreates all profile categories from PostgreSQL: Doctors, Hospitals/Clinics, Labs/Diagnostics, Blood Banks, Pharmacies, Veterinarians/Vet Clinics, Pet Care, Ambulance providers, and Medical Representatives. Directory cards link to the shared canonical profile route `/providers/<canonical-id-or-slug>`.
+The development seed recreates all profile categories from PostgreSQL: Doctors, Hospitals/Clinics, Labs/Diagnostics, Blood Banks, Pharmacies, Veterinarians/Vet Clinics, Pet Care, Ambulance providers, and Medical Representatives. Directory cards link to the shared canonical profile route `/providers/<canonical-id-or-slug>`.
 
-After seeding, verify profile and relationship integrity with:
-
-```bash
-npm run test:seed
-npm test
-```
-
-If a profile appears stale after a code update, restart `npm run dev` and perform a hard refresh with `Command + Shift + R` in the browser. Do not reseed merely to refresh frontend code.
+If a profile appears stale after a code update, restart `npm run dev` and perform a hard refresh with `Command + Shift + R` in the browser.
 
 ## 5. Daily Mac workflow
 
@@ -115,7 +107,6 @@ Start it later with `docker compose up -d`. Do not use `docker compose down -v` 
 npm run typecheck
 npm run lint
 npm test
-npm run test:seed
 npx playwright install chromium
 npm run test:e2e
 npm run build

@@ -1,9 +1,57 @@
 import "server-only";
-import { prisma } from "@/lib/db/prisma";
 import type { WhatsAppContact } from "@/types/contact";
 
-export interface ProviderRecord { id: string; slug: string; name: string; entityType: string; image?: string; coverImage?: string; galleryImages?: string[]; specialty?: string; specialties: string[]; services: string[]; address: { full?: string; area?: string; city: string; state: string; pincode?: string }; phone?: string; whatsappContact?: WhatsAppContact; rating?: number; reviewCount?: number; verified?: boolean; open24Hours?: boolean; emergencyAvailable?: boolean; coordinates?: { latitude: number; longitude: number }; animalTypeIds?: string[]; clinic?: string; bio?: string[]; experienceYears?: number; languages?: string[]; consultationFee?: number; consultationModes?: string[]; nextAvailableSlot?: string; tags?: string[]; dataOrigin?: "real-local-listing" | "synthetic-demo"; description?: string; openingHours?: string[]; professionalTitle?: string; company?: string; territory?: string; therapyAreas?: string[]; productSpecialties?: string[]; businessEmail?: string; businessPhone?: string; }
-const organizationTypes: Record<string, string> = { HOSPITAL: "hospital", CLINIC: "clinic", LAB: "laboratory", DIAGNOSTIC_CENTRE: "diagnostic-center", BLOOD_BANK: "blood-bank", PHARMACY: "pharmacy", VET_CLINIC: "veterinary-clinic", PET_CARE: "pet-care", AMBULANCE_PROVIDER: "ambulance-provider", MEDREP_COMPANY: "medical-representative-company" };
-const professionalTypes: Record<string, string> = { DOCTOR: "doctor", VETERINARIAN: "veterinarian", MEDICAL_REPRESENTATIVE: "medical-representative", ALLIED_HEALTH: "doctor" };
-export async function getProviderById(providerId: string): Promise<ProviderRecord | null> { const decoded = decodeURIComponent(providerId); const professional = await prisma.professionalProfile.findFirst({ where: { OR: [{ id: decoded }, { userId: decoded }, { slug: decoded }] }, include: { user: true, reviews: true, affiliations: { where: { primary: true }, take: 1, include: { organization: true } }, availability: { orderBy: [{ weekday: "asc" }, { startMinute: "asc" }], take: 1 } } }); if (professional) { const count = professional.reviews.length; const rating = count ? professional.reviews.reduce((sum, review) => sum + review.rating, 0) / count : undefined; const clinic = professional.affiliations[0]?.organization; return { id: professional.id, slug: professional.slug, name: professional.user.displayName, entityType: professionalTypes[professional.entityType] ?? "doctor", image: professional.user.avatarUrl ?? undefined, coverImage: professional.user.avatarUrl ?? undefined, galleryImages: professional.user.avatarUrl ? [professional.user.avatarUrl] : [], specialty: professional.specialties[0] ?? professional.title, specialties: professional.specialties, services: [], address: { full: clinic?.address, area: clinic?.locality, city: professional.user.city, state: professional.user.state }, phone: professional.user.phone ?? undefined, whatsappContact: professional.whatsappEnabled && professional.whatsappNumber ? { whatsappNumber: professional.whatsappNumber, whatsappVerified: professional.verified, whatsappBusiness: professional.entityType === "MEDICAL_REPRESENTATIVE", patientContactEnabled: true } : undefined, rating, reviewCount: count, verified: professional.verified, coordinates: { latitude: professional.latitude, longitude: professional.longitude }, clinic: clinic?.name, bio: [professional.bio], experienceYears: professional.experienceYears, languages: professional.languages, consultationFee: professional.consultationFee ?? undefined, consultationModes: professional.consultationModes, nextAvailableSlot: professional.availability.length ? "Available by appointment" : undefined, tags: professional.specialties.slice(0, 3), dataOrigin: "synthetic-demo", professionalTitle: professional.title, company: clinic?.name, therapyAreas: professional.specialties, businessEmail: professional.user.email, businessPhone: professional.user.phone ?? undefined }; }
-  const organization = await prisma.organization.findFirst({ where: { OR: [{ id: decoded }, { slug: decoded }] }, include: { reviews: true, departments: true } }); if (!organization) return null; const count = organization.reviews.length; const rating = count ? organization.reviews.reduce((sum, review) => sum + review.rating, 0) / count : undefined; return { id: organization.id, slug: organization.slug, name: organization.name, entityType: organizationTypes[organization.type] ?? organization.type.toLowerCase(), image: organization.logoUrl, coverImage: organization.coverUrl, galleryImages: organization.galleryUrls, specialties: organization.departments.map((department) => department.name), services: organization.services, address: { full: organization.address, area: organization.locality, city: organization.city, state: organization.state }, phone: organization.phone, whatsappContact: organization.whatsappEnabled && organization.whatsappNumber ? { whatsappNumber: organization.whatsappNumber, whatsappVerified: organization.verified, whatsappBusiness: true, patientContactEnabled: true } : undefined, rating, reviewCount: count, verified: organization.verified, open24Hours: organization.open24Hours, emergencyAvailable: organization.open24Hours && organization.services.some((service) => /emergency/i.test(service)), coordinates: { latitude: organization.latitude, longitude: organization.longitude }, bio: [organization.about], description: organization.about, dataOrigin: "synthetic-demo" }; }
+export interface ProviderRecord { 
+  id: string; 
+  slug: string; 
+  name: string; 
+  entityType: string; 
+  image?: string; 
+  coverImage?: string; 
+  galleryImages?: string[]; 
+  specialty?: string; 
+  specialties: string[]; 
+  services: string[]; 
+  address: { 
+    full?: string; 
+    area?: string; 
+    city: string; 
+    state: string; 
+    pincode?: string 
+  }; 
+  phone?: string; 
+  whatsappContact?: WhatsAppContact; 
+  rating?: number; 
+  reviewCount?: number; 
+  verified?: boolean; 
+  open24Hours?: boolean; 
+  emergencyAvailable?: boolean; 
+  coordinates?: { 
+    latitude: number; 
+    longitude: number 
+  }; 
+  animalTypeIds?: string[]; 
+  clinic?: string; 
+  bio?: string[]; 
+  experienceYears?: number; 
+  languages?: string[]; 
+  consultationFee?: number; 
+  consultationModes?: string[]; 
+  nextAvailableSlot?: string; 
+  tags?: string[]; 
+  dataOrigin?: "real-local-listing" | "synthetic-demo"; 
+  description?: string; 
+  openingHours?: string[]; 
+  professionalTitle?: string; 
+  company?: string; 
+  territory?: string; 
+  therapyAreas?: string[]; 
+  productSpecialties?: string[]; 
+  businessEmail?: string; 
+  businessPhone?: string; 
+}
+
+// Database functionality removed - using mock data only
+export async function getProviderById(providerId: string): Promise<ProviderRecord | null> {
+  return null;
+}

@@ -1,7 +1,18 @@
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
 import { requireSessionUser } from "@/modules/auth/server";
 import { assertSameOrigin } from "@/modules/spotlight/http";
-export async function GET() { const { user } = await requireSessionUser(); const rows = await prisma.savedEntity.findMany({ where: { userId: user.id }, select: { professionalId: true, organizationId: true } }); return NextResponse.json({ items: rows.map((row) => row.professionalId ? `doctor:${row.professionalId}` : `facility:${row.organizationId}`) }, { headers: { "Cache-Control": "no-store" } }); }
-export async function POST(request: Request) { assertSameOrigin(request); const { user } = await requireSessionUser(); const body = await request.json() as { kind?: "doctor" | "facility"; id?: string; saved?: boolean }; if (!body.id || !body.kind) return NextResponse.json({ error: "Provider is required." }, { status: 422 }); const professional = body.kind === "doctor" ? await prisma.professionalProfile.findFirst({ where: { OR: [{ id: body.id }, { userId: body.id }, { slug: body.id }] }, select: { id: true } }) : null; const organization = body.kind === "facility" ? await prisma.organization.findFirst({ where: { OR: [{ id: body.id }, { slug: body.id }] }, select: { id: true } }) : null; if (!professional && !organization) return NextResponse.json({ error: "Provider not found." }, { status: 404 }); const where = { userId: user.id, professionalId: professional?.id ?? null, organizationId: organization?.id ?? null }; if (body.saved === false) await prisma.savedEntity.deleteMany({ where }); else if (!await prisma.savedEntity.findFirst({ where })) await prisma.savedEntity.create({ data: { id: `saved-${randomUUID()}`, ...where } }); return NextResponse.json({ saved: body.saved !== false }); }
+
+export async function GET() {
+  const { user } = await requireSessionUser();
+  // Mock implementation
+  return NextResponse.json({ items: [] }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function POST(request: Request) {
+  assertSameOrigin(request);
+  const { user } = await requireSessionUser();
+  const body = await request.json() as { kind?: "doctor" | "facility"; id?: string; saved?: boolean };
+  if (!body.id || !body.kind) return NextResponse.json({ error: "Provider is required." }, { status: 422 });
+  // Mock implementation
+  return NextResponse.json({ saved: body.saved !== false });
+}

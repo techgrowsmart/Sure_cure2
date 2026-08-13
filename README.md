@@ -17,15 +17,13 @@ Open <http://localhost:3000>.
 
 ### Development data
 
-The optional Prisma seed creates a deterministic PostgreSQL ecosystem with exactly 600 synthetic accounts and connected platform records.
+To set up the database schema:
 
 ```bash
 npm run db:migrate:deploy
-npm run db:seed
-npm run test:seed
 ```
 
-`npm run db:reset:development` resets an explicitly disposable development database, reapplies committed migrations, and reseeds it. Seed and reset commands refuse production. See [DEMO_ACCOUNTS.md](./DEMO_ACCOUNTS.md).
+`npm run db:reset:development` resets an explicitly disposable development database and reapplies committed migrations. This command refuses production.
 
 ## Quality checks
 

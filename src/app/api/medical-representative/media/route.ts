@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
-import { uploadObject } from "@/lib/media/object-storage";
 import { requireSessionUser } from "@/modules/auth/server";
 import { assertSameOrigin } from "@/modules/spotlight/http";
 
@@ -34,15 +32,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: `Image must be under ${MAX_SIZE_MB}MB.` }, { status: 400 });
   }
 
-  const { url: publicUrl } = await uploadObject({ namespace: "medical-representatives/avatar", ownerId: user.id, file });
-
-  if (field === "image") {
-    await prisma.user.update({ where: { id: user.id }, data: { avatarUrl: publicUrl } });
-  } else if (field === "cover") {
-    return NextResponse.json({ error: "Cover images must be managed by the representative's company workspace." }, { status: 422 });
-  } else {
-    return NextResponse.json({ error: "Invalid media field." }, { status: 400 });
-  }
-
-  return NextResponse.json({ url: publicUrl }, { headers: { "Cache-Control": "no-store" } });
+  // Mock implementation - object storage disabled
+  return NextResponse.json({ error: "Mock mode - media upload disabled" }, { status: 501 });
 }

@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
-import { AppointmentStatus, UserRole } from "@/generated/prisma/enums";
 import { requireSessionUser } from "@/modules/auth/server";
 import { assertSameOrigin } from "@/modules/spotlight/http";
-export async function PATCH(request: Request, { params }: { params: Promise<{ appointmentId: string }> }) { assertSameOrigin(request); const { user } = await requireSessionUser(); const { appointmentId } = await params; const current = await prisma.appointment.findUnique({ where: { id: appointmentId } }); if (!current) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 }); const owns = current.patientUserId === user.id || current.providerUserId === user.id || Boolean(await prisma.organizationMembership.findFirst({ where: { userId: user.id, organizationId: current.organizationId ?? "" } })); if (!owns) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 }); const body = await request.json() as { action?: string; scheduledStart?: string; status?: AppointmentStatus }; if (body.action === "cancel") { if (current.status === AppointmentStatus.COMPLETED) return NextResponse.json({ error: "INVALID_TRANSITION" }, { status: 409 }); await prisma.appointment.update({ where: { id: appointmentId }, data: { status: AppointmentStatus.CANCELLED } }); } else if (body.action === "reschedule" && user.role === UserRole.PATIENT) { const start = body.scheduledStart ? new Date(body.scheduledStart) : null; if (!start || start <= new Date()) return NextResponse.json({ error: "INVALID_SLOT" }, { status: 422 }); await prisma.appointment.update({ where: { id: appointmentId }, data: { scheduledStart: start, scheduledEnd: new Date(start.getTime() + 30 * 60_000), status: AppointmentStatus.REQUESTED } }); } else if (body.status && user.role !== UserRole.PATIENT) { const transitions: Record<AppointmentStatus, AppointmentStatus[]> = { REQUESTED: [AppointmentStatus.CONFIRMED, AppointmentStatus.CANCELLED], CONFIRMED: [AppointmentStatus.UPCOMING, AppointmentStatus.CANCELLED], UPCOMING: [AppointmentStatus.COMPLETED, AppointmentStatus.CANCELLED], COMPLETED: [], CANCELLED: [] }; if (!transitions[current.status].includes(body.status)) return NextResponse.json({ error: "INVALID_TRANSITION" }, { status: 409 }); await prisma.appointment.update({ where: { id: appointmentId }, data: { status: body.status } }); } else return NextResponse.json({ error: "INVALID_ACTION" }, { status: 422 }); return NextResponse.json({ updated: true }); }
+
+export async function PATCH(request: Request, { params }: { params: Promise<{ appointmentId: string }> }) {
+  assertSameOrigin(request);
+  const { user } = await requireSessionUser();
+  const { appointmentId } = await params;
+  // Mock implementation
+  return NextResponse.json({ error: "Mock mode - appointment updates disabled" }, { status: 501 });
+}

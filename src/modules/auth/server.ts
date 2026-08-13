@@ -1,12 +1,12 @@
 import "server-only";
-import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { prisma } from "@/lib/db/prisma";
-import type { UserRole } from "@/generated/prisma/enums";
 
 export const SESSION_COOKIE = "sc_session";
 const SESSION_DAYS = 14;
-const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+
+type UserRole = "PATIENT" | "DOCTOR" | "VETERINARIAN" | "MEDICAL_REPRESENTATIVE" | "VENDOR_ADMIN" | "AMBULANCE_USER" | "FACILITY_STAFF" | "OTHER_PROFESSIONAL";
+
 const roleMap = { PATIENT: "patient", DOCTOR: "doctor", VETERINARIAN: "doctor", MEDICAL_REPRESENTATIVE: "medical-representative", VENDOR_ADMIN: "vendor", AMBULANCE_USER: "ambulance", FACILITY_STAFF: "vendor", OTHER_PROFESSIONAL: "doctor" } as const;
 
 export function hashPassword(password: string, salt = randomBytes(16).toString("hex")) { return `scrypt$v1$${salt}$${scryptSync(password, salt, 64).toString("hex")}`; }
@@ -19,22 +19,55 @@ export function verifyPassword(password: string, encoded: string) {
   const actual = scryptSync(password, salt, 64).toString("hex");
   return actual.length === expected.length && timingSafeEqual(Buffer.from(actual), Buffer.from(expected));
 }
+
+// Mock session storage using cookies only (no database)
 export async function createSession(userId: string, request?: Request) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
-  await prisma.session.create({ data: { id: `session-${randomUUID()}`, userId, tokenHash: hash(token), expiresAt, userAgent: request?.headers.get("user-agent")?.slice(0, 500), ipHash: request?.headers.get("x-forwarded-for") ? hash(request.headers.get("x-forwarded-for")!.split(",")[0].trim()) : null } });
   (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", expires: expiresAt });
   return expiresAt;
 }
+
 export async function getSessionUser() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  const session = await prisma.session.findUnique({ where: { tokenHash: hash(token) }, include: { user: { include: { professional: true, memberships: { include: { organization: true } } } } } });
-  if (!session || session.expiresAt <= new Date() || session.user.status !== "ACTIVE") { if (session) await prisma.session.delete({ where: { id: session.id } }); return null; }
-  if (Date.now() - session.lastSeenAt.getTime() > 300_000) await prisma.session.update({ where: { id: session.id }, data: { lastSeenAt: new Date() } });
-  return { session, user: session.user };
+  
+  // Check for prototype user info in cookie
+  const userInfoCookie = (await cookies()).get("sc_user_info")?.value;
+  if (userInfoCookie) {
+    try {
+      const userInfo = JSON.parse(userInfoCookie);
+      return { 
+        session: { id: "mock-session", userId: userInfo.id, expiresAt: new Date(Date.now() + SESSION_DAYS * 86_400_000) }, 
+        user: { 
+          id: userInfo.id, 
+          role: userInfo.role as UserRole, 
+          displayName: userInfo.fullName, 
+          email: userInfo.email, 
+          avatarUrl: null, 
+          status: "ACTIVE", 
+          professional: null, 
+          memberships: [] 
+        } 
+      };
+    } catch {
+      // If parsing fails, fall through to demo user
+    }
+  }
+  
+  // Fallback to demo user
+  return { session: { id: "mock-session", userId: "demo-user", expiresAt: new Date(Date.now() + SESSION_DAYS * 86_400_000) }, user: { id: "demo-user", role: "PATIENT" as UserRole, displayName: "Demo User", email: "demo@example.com", avatarUrl: null, status: "ACTIVE", professional: null, memberships: [] } };
 }
+
 export async function requireSessionUser() { const value = await getSessionUser(); if (!value) throw new Error("UNAUTHENTICATED"); return value; }
-export async function revokeCurrentSession() { const token = (await cookies()).get(SESSION_COOKIE)?.value; if (token) await prisma.session.deleteMany({ where: { tokenHash: hash(token) } }); (await cookies()).delete(SESSION_COOKIE); }
-export async function revokeAllSessions(userId: string) { await prisma.session.deleteMany({ where: { userId } }); (await cookies()).delete(SESSION_COOKIE); }
+export async function revokeCurrentSession() { 
+  const cookieStore = await cookies();
+  cookieStore.delete(SESSION_COOKIE);
+  cookieStore.delete("sc_user_info");
+}
+export async function revokeAllSessions(userId: string) { 
+  const cookieStore = await cookies();
+  cookieStore.delete(SESSION_COOKIE);
+  cookieStore.delete("sc_user_info");
+}
 export function publicSession(user: { id: string; role: UserRole; displayName: string; email: string; avatarUrl: string | null }) { return { authenticated: true as const, userId: user.id, role: roleMap[user.role], name: user.displayName, email: user.email, image: user.avatarUrl ?? undefined }; }

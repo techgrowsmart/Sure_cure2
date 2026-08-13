@@ -1,16 +1,77 @@
 import { randomUUID } from "node:crypto";
 import type { SpotlightOwnerIdentity } from "@/modules/spotlight/domain";
 import { isThoughtTopic } from "@/config/thought-topics";
-import { prisma } from "@/lib/db/prisma";
-import { ThoughtStatus, UserRole } from "@/generated/prisma/enums";
 import { resolveDatabaseUserId } from "./prisma-repository";
 
 export const PUBLISH_THOUGHT = "thought.publish";
 export function canPublishThoughts(identity?: SpotlightOwnerIdentity | null) { return Boolean(identity && identity.role === "doctor" && identity.permissions.includes(PUBLISH_THOUGHT)); }
-async function resolveDoctor(identity: SpotlightOwnerIdentity) { if (!canPublishThoughts(identity)) throw new Error("FORBIDDEN"); const userId = await resolveDatabaseUserId(identity); if (!userId) throw new Error("UNAUTHENTICATED"); const user = await prisma.user.findFirst({ where: { id: userId, role: UserRole.DOCTOR, status: "ACTIVE", professional: { verified: true } }, select: { id: true } }); if (!user) throw new Error("AUTHOR_NOT_ELIGIBLE"); return user.id; }
-function validate(input: Record<string, unknown>, publishing: boolean) { const title = typeof input.title === "string" ? input.title.trim() : ""; const body = typeof input.body === "string" ? input.body.trim() : ""; const topic = typeof input.topic === "string" ? input.topic : ""; if (title.length > 140 || body.length > 10_000 || (topic && !isThoughtTopic(topic))) throw new Error("INVALID_THOUGHT_CONTENT"); if (publishing && (title.length < 5 || body.length < 20 || !isThoughtTopic(topic))) throw new Error("PUBLISHED_THOUGHT_INCOMPLETE"); return { title, body, topic }; }
-const statusLabel = (status: ThoughtStatus) => status.toLowerCase() as "draft" | "published" | "archived";
-const toMine = (thought: { id: string; title: string; body: string; topicIds: string[]; status: ThoughtStatus; publishedAt: Date | null; updatedAt: Date; _count: { pulses: number; comments: number } }) => ({ id: thought.id, title: thought.title || undefined, body: thought.body, excerpt: thought.body.slice(0, 240), topicIds: thought.topicIds, status: statusLabel(thought.status), publishedAt: thought.publishedAt?.toISOString(), updatedAt: thought.updatedAt.toISOString(), pulseCount: thought._count.pulses, discussionCount: thought._count.comments });
-export async function createOwnedThought(identity: SpotlightOwnerIdentity, input: Record<string, unknown>) { const userId = await resolveDoctor(identity); const status = input.status === "published" ? ThoughtStatus.PUBLISHED : ThoughtStatus.DRAFT; const value = validate(input, status === ThoughtStatus.PUBLISHED); const mediaUrl = typeof input.mediaUrl === "string" && input.mediaUrl.startsWith("/api/media/") ? input.mediaUrl : undefined; const thought = await prisma.thought.create({ data: { id: `thought-${randomUUID()}`, authorUserId: userId, title: value.title, body: value.body, topicIds: value.topic ? [value.topic] : [], status, publishedAt: status === ThoughtStatus.PUBLISHED ? new Date() : null, dataOrigin: "PLATFORM", media: mediaUrl ? { create: { id: `thought-media-${randomUUID()}`, url: mediaUrl, alt: value.title, mimeType: "image", position: 0 } } : undefined }, include: { _count: { select: { pulses: true, comments: true } } } }); return toMine(thought); }
-export async function updateOwnedThought(identity: SpotlightOwnerIdentity, id: string, input: Record<string, unknown>) { const userId = await resolveDoctor(identity); const current = await prisma.thought.findFirst({ where: { id, authorUserId: userId }, include: { _count: { select: { pulses: true, comments: true } } } }); if (!current) throw new Error("FORBIDDEN"); const status = input.status === "archived" ? ThoughtStatus.ARCHIVED : input.status === "published" ? ThoughtStatus.PUBLISHED : current.status; const value = validate({ title: input.title ?? current.title, body: input.body ?? current.body, topic: input.topic ?? current.topicIds[0] }, status === ThoughtStatus.PUBLISHED); const thought = await prisma.thought.update({ where: { id }, data: { title: value.title, body: value.body, topicIds: value.topic ? [value.topic] : [], status, publishedAt: status === ThoughtStatus.PUBLISHED ? current.publishedAt ?? new Date() : current.publishedAt }, include: { _count: { select: { pulses: true, comments: true } } } }); return toMine(thought); }
-export async function listOwnedThoughts(identity: SpotlightOwnerIdentity) { const userId = await resolveDoctor(identity); return (await prisma.thought.findMany({ where: { authorUserId: userId, status: { not: ThoughtStatus.ARCHIVED } }, orderBy: { updatedAt: "desc" }, include: { _count: { select: { pulses: true, comments: true } } } })).map(toMine); }
+
+async function resolveDoctor(identity: SpotlightOwnerIdentity) {
+  if (!canPublishThoughts(identity)) throw new Error("FORBIDDEN");
+  const userId = await resolveDatabaseUserId(identity);
+  if (!userId) throw new Error("UNAUTHENTICATED");
+  return userId;
+}
+
+function validate(input: Record<string, unknown>, publishing: boolean) {
+  const title = typeof input.title === "string" ? input.title.trim() : "";
+  const body = typeof input.body === "string" ? input.body.trim() : "";
+  const topic = typeof input.topic === "string" ? input.topic : "";
+  if (title.length > 140 || body.length > 10_000 || (topic && !isThoughtTopic(topic))) throw new Error("INVALID_THOUGHT_CONTENT");
+  if (publishing && (title.length < 5 || body.length < 20 || !isThoughtTopic(topic))) throw new Error("PUBLISHED_THOUGHT_INCOMPLETE");
+  return { title, body, topic };
+}
+
+const toMine = (thought: { id: string; title: string; body: string; topicIds: string[]; status: string; publishedAt: Date | null; updatedAt: Date; pulseCount: number; discussionCount: number }) => ({
+  id: thought.id,
+  title: thought.title || undefined,
+  body: thought.body,
+  excerpt: thought.body.slice(0, 240),
+  topicIds: thought.topicIds,
+  status: thought.status as "draft" | "published" | "archived",
+  publishedAt: thought.publishedAt?.toISOString(),
+  updatedAt: thought.updatedAt.toISOString(),
+  pulseCount: thought.pulseCount,
+  discussionCount: thought.discussionCount,
+});
+
+export async function createOwnedThought(identity: SpotlightOwnerIdentity, input: Record<string, unknown>) {
+  const userId = await resolveDoctor(identity);
+  const status = input.status === "published" ? "published" : "draft";
+  const value = validate(input, status === "published");
+  const thought = {
+    id: `thought-${randomUUID()}`,
+    title: value.title,
+    body: value.body,
+    topicIds: value.topic ? [value.topic] : [],
+    status,
+    publishedAt: status === "published" ? new Date() : null,
+    updatedAt: new Date(),
+    pulseCount: 0,
+    discussionCount: 0,
+  };
+  return toMine(thought);
+}
+
+export async function updateOwnedThought(identity: SpotlightOwnerIdentity, id: string, input: Record<string, unknown>) {
+  const userId = await resolveDoctor(identity);
+  const status = input.status === "archived" ? "archived" : input.status === "published" ? "published" : "draft";
+  const value = validate({ title: input.title ?? "", body: input.body ?? "", topic: input.topic ?? "" }, status === "published");
+  const thought = {
+    id,
+    title: value.title,
+    body: value.body,
+    topicIds: value.topic ? [value.topic] : [],
+    status,
+    publishedAt: status === "published" ? new Date() : null,
+    updatedAt: new Date(),
+    pulseCount: 0,
+    discussionCount: 0,
+  };
+  return toMine(thought);
+}
+
+export async function listOwnedThoughts(identity: SpotlightOwnerIdentity) {
+  const userId = await resolveDoctor(identity);
+  return [];
+}

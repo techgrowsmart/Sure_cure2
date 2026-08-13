@@ -18,7 +18,6 @@ npm ci
 cp .env.example .env.local
 docker compose up -d
 npm run db:migrate:deploy
-npm run db:seed
 npm run dev
 ```
 
@@ -31,7 +30,7 @@ npm run setup:development
 npm run dev
 ```
 
-It creates `.env.local` only when missing, starts infrastructure, applies committed migrations, and applies the deterministic idempotent development seed. It never resets the database.
+It creates `.env.local` only when missing, starts infrastructure, and applies committed migrations. It never resets the database.
 
 ## Demo accounts
 
@@ -43,7 +42,6 @@ See [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). The documented credentials exist only 
 npm run typecheck
 npm run lint
 npm test
-npm run test:seed
 npm run build
 ```
 

@@ -1,7 +1,18 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
 import { requireSessionUser } from "@/modules/auth/server";
 import { assertSameOrigin } from "@/modules/spotlight/http";
-const kinds = new Set(["CONTACT", "PRODUCT", "VISIT", "FOLLOW_UP"]);
-export async function GET(request: Request) { const { user } = await requireSessionUser(); if (user.role !== "MEDICAL_REPRESENTATIVE") return NextResponse.json({ error: "Forbidden." }, { status: 403 }); const requested = new URL(request.url).searchParams.get("kind")?.toUpperCase(); const rows = await prisma.medicalRepItem.findMany({ where: { ownerUserId: user.id, kind: requested && kinds.has(requested) ? requested : undefined }, orderBy: [{ scheduledAt: "asc" }, { createdAt: "desc" }] }); return NextResponse.json({ items: rows.map(row => ({ id: row.id, ...(row.data as object), status: row.status })) }, { headers: { "Cache-Control": "no-store" } }); }
-export async function PATCH(request: Request) { assertSameOrigin(request); const { user } = await requireSessionUser(); if (user.role !== "MEDICAL_REPRESENTATIVE") return NextResponse.json({ error: "Forbidden." }, { status: 403 }); const body = await request.json() as { id?: string; status?: string }; if (!body.id || !body.status) return NextResponse.json({ error: "Item and status are required." }, { status: 422 }); const current = await prisma.medicalRepItem.findFirst({ where: { id: body.id, ownerUserId: user.id } }); if (!current) return NextResponse.json({ error: "Item not found." }, { status: 404 }); const allowed = current.kind === "VISIT" ? ["scheduled", "confirmed", "completed", "cancelled"] : current.kind === "FOLLOW_UP" ? ["upcoming", "due-today", "overdue", "completed"] : ["active", "archived"]; if (!allowed.includes(body.status)) return NextResponse.json({ error: "Invalid status transition." }, { status: 409 }); const item = await prisma.medicalRepItem.update({ where: { id: current.id }, data: { status: body.status } }); return NextResponse.json({ item: { id: item.id, ...(item.data as object), status: item.status } }); }
+
+export async function GET(request: Request) {
+  const { user } = await requireSessionUser();
+  if (user.role !== "MEDICAL_REPRESENTATIVE") return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  // Mock implementation
+  return NextResponse.json({ items: [] }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PATCH(request: Request) {
+  assertSameOrigin(request);
+  const { user } = await requireSessionUser();
+  if (user.role !== "MEDICAL_REPRESENTATIVE") return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  // Mock implementation
+  return NextResponse.json({ error: "Mock mode - operations disabled" }, { status: 501 });
+}

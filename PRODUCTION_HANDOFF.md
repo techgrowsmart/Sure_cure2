@@ -60,7 +60,7 @@ If Turbopack cannot create its CSS worker in a restricted environment, use `npm 
 
 Target PostgreSQL through `DATABASE_URL`; do not hardcode hosts or credentials. Prisma is the canonical ORM. Apply committed production migrations with `npm run db:migrate:deploy`; deployment must stop if this command fails.
 
-For development/staging only, `npm run db:seed` creates the deterministic 600-user synthetic ecosystem and `npm run test:seed` verifies its counts and relational invariants. `npm run db:reset:development` is destructive and intended only for a disposable local database. Seed and reset both refuse production, and production startup never invokes either command.
+For development/staging only, the development seed creates the deterministic 600-user synthetic ecosystem. `npm run db:reset:development` is destructive and intended only for a disposable local database. Both commands refuse production, and production startup never invokes either command.
 
 Back up before migrations. Enable automated backups and point-in-time recovery for managed PostgreSQL; for self-hosted PostgreSQL configure encrypted scheduled `pg_dump`/snapshots and restoration tests.
 

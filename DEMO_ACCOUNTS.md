@@ -1,6 +1,6 @@
 # SureCure development and staging accounts
 
-These identities are synthetic and are created only by `npm run db:seed`. Never run the seed against production. The shared development password is `SureCureDemo!2026`; it is development/staging only.
+These identities are synthetic and are created only by the development seed process. Never run the seed against production. The shared development password is `SureCureDemo!2026`; it is development/staging only.
 
 | Role | Login | Workspace | Useful routes |
 |---|---|---|---|
