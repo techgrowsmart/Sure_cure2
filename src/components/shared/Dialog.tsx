@@ -63,7 +63,9 @@ export default function Dialog({ isOpen, onClose, title, children, size = "md", 
         )}
 
         {/* Content */}
-        <div className="px-6 py-4">{children}</div>
+        <div className="px-6 py-4 max-h-[80vh] overflow-y-auto">
+  {children}
+</div>
       </div>
     </div>
   );
