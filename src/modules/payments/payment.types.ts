@@ -1,0 +1,3 @@
+export interface PaymentOrderRequest { amountPaise: number; currency: "INR"; receipt: string; notes: Record<string, string>; }
+export interface PaymentOrderResult { id: string; amount: number; currency: "INR"; receipt: string; }
+export interface PaymentGateway { configured(): boolean; publicKeyId(): string | undefined; createOrder(request: PaymentOrderRequest): Promise<PaymentOrderResult>; fetchPaymentStatus(paymentId: string): Promise<string>; verifyPayment(input: { serverOrderId: string; paymentId: string; signature: string }): boolean; verifyWebhook(rawBody: string, signature: string): boolean; }

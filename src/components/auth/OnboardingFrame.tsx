@@ -1,0 +1,8 @@
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+import BrandLogo from "@/components/shared/BrandLogo";
+
+export default function OnboardingFrame({ title, description, step, total, children }: { title: string; description: string; step: number; total: number; children: React.ReactNode }) {
+  return <main className="min-h-screen bg-[#F8F7F3]"><header className="border-b border-[#DDDCD7] bg-white/90 px-5 py-4 backdrop-blur"><div className="mx-auto flex max-w-5xl items-center justify-between"><Link href="/login" aria-label="SureCure home"><BrandLogo /></Link><span className="text-[11px] text-[#68645C]">Secure onboarding</span></div></header><div className="mx-auto grid max-w-5xl gap-10 px-5 py-10 md:grid-cols-[240px_1fr] md:py-16"><aside><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#173F38]">Workspace setup</p><h1 className="mt-3 text-[28px] font-semibold tracking-[-0.035em] text-[#141716]">{title}</h1><p className="mt-3 text-[13px] leading-6 text-[#57544E]">{description}</p><div className="mt-8 space-y-3">{Array.from({ length: total }, (_, index) => { const number = index + 1; return <div key={number} className={cn("flex items-center gap-3 text-[12px]", number <= step ? "text-[#173F38]" : "text-[#8A8780]")}><span className={cn("flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-semibold", number <= step ? "border-[#173F38] bg-[#173F38] text-white" : "border-[#C8CAC5]")}>{number < step ? <Check className="h-3 w-3" /> : number}</span>Step {number}</div>; })}</div></aside><section className="rounded-[16px] border border-[#DDDCD7] bg-white p-6 shadow-[0_12px_40px_rgba(23,63,56,0.06)] md:p-9">{children}</section></div></main>;
+}

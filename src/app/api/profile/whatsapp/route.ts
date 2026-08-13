@@ -1,0 +1,6 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/db/prisma";
+import { requireSessionUser } from "@/modules/auth/server";
+import { assertSameOrigin } from "@/modules/spotlight/http";
+export async function GET() { const { user } = await requireSessionUser(); const profile = await prisma.professionalProfile.findUnique({ where: { userId: user.id } }); return profile ? NextResponse.json({ number: profile.whatsappNumber ?? "", enabled: profile.whatsappEnabled }) : NextResponse.json({ error: "Professional profile not found." }, { status: 404 }); }
+export async function PATCH(request: Request) { assertSameOrigin(request); const { user } = await requireSessionUser(); const body = await request.json() as { number?: string; enabled?: boolean }; const number = body.number?.replace(/[^+\d]/g, "").slice(0, 20) ?? ""; if (body.enabled && number.replace(/\D/g, "").length < 10) return NextResponse.json({ error: "A valid public business number is required." }, { status: 422 }); const result = await prisma.professionalProfile.updateMany({ where: { userId: user.id }, data: { whatsappNumber: number || null, whatsappEnabled: body.enabled === true } }); return result.count ? NextResponse.json({ number, enabled: body.enabled === true }) : NextResponse.json({ error: "Professional profile not found." }, { status: 404 }); }

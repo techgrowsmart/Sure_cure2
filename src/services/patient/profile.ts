@@ -1,0 +1,7 @@
+import type { PatientProfile, EmergencyContact, CommunicationPreferences } from "@/types/patient";
+async function request(method = "GET", body?: Partial<PatientProfile>) { const response = await fetch("/api/patient/profile", { method, credentials: "same-origin", cache: "no-store", headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error ?? "Patient profile request failed."); return payload.profile as PatientProfile; }
+export function getCurrentPatientProfile() { return request(); }
+export function updatePatientProfile(updates: Partial<PatientProfile>) { return request("PATCH", updates); }
+export function updateEmergencyContact(emergencyContact?: EmergencyContact) { return updatePatientProfile({ emergencyContact }); }
+export function updateCommunicationPreferences(communicationPreferences: CommunicationPreferences) { return updatePatientProfile({ communicationPreferences }); }
+export async function uploadPatientProfilePhoto(file: File) { const form = new FormData(); form.append("file", file); const response = await fetch("/api/profile/media", { method: "POST", credentials: "same-origin", body: form }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error ?? "Photo upload failed."); return updatePatientProfile({ profileImage: payload.url }); }

@@ -1,0 +1,8 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import type { MedicalRepVisit } from "@/data/mockMedicalRepVisits";
+import type { MedicalRepFollowUp } from "@/data/mockMedicalRepFollowUps";
+export function useMedicalRepOperations() { const [visits, setVisits] = useState<MedicalRepVisit[]>([]); const [followUps, setFollowUps] = useState<MedicalRepFollowUp[]>([]); const refresh = useCallback(async () => { const [visitResponse, followResponse] = await Promise.all([fetch("/api/medical-representative/operations?kind=VISIT", { cache: "no-store" }), fetch("/api/medical-representative/operations?kind=FOLLOW_UP", { cache: "no-store" })]); if (visitResponse.ok) setVisits((await visitResponse.json()).items); if (followResponse.ok) setFollowUps((await followResponse.json()).items); }, []); useEffect(() => { const initial = window.setTimeout(() => void refresh(), 0); const listener = () => void refresh(); window.addEventListener("surecure:medical-representative-change", listener); return () => { window.clearTimeout(initial); window.removeEventListener("surecure:medical-representative-change", listener); }; }, [refresh]); return { visits, followUps, refresh }; }
+async function update(id: string, status: string) { await fetch("/api/medical-representative/operations", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status }) }); window.dispatchEvent(new Event("surecure:medical-representative-change")); }
+export function updateVisit(id: string, status: MedicalRepVisit["status"]) { return update(id, status); }
+export function completeFollowUp(id: string) { return update(id, "completed"); }

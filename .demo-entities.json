@@ -1,0 +1,62 @@
+{
+  "medrep-alex-morgan": {
+    "type": "medical-representative",
+    "raw": {
+      "id": "medrep-alex-morgan",
+      "name": "Alex Morgan",
+      "email": "alex.morgan@surecure.test",
+      "professionalTitle": "Senior Medical Representative",
+      "company": "SureCure Pharma",
+      "employeeId": "SC-REP-7721",
+      "therapyAreas": ["Cardiology", "Endocrinology", "General Medicine"],
+      "productSpecialties": ["CardioCare XR", "GlucoBalance", "VitaCore"],
+      "territory": "Mumbai West",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "country": "India",
+      "experienceYears": 6,
+      "businessEmail": "alex.morgan@surecure.test",
+      "businessPhone": "+91 98765 43210",
+      "publicWhatsApp": "+919876543210",
+      "publicWhatsAppEnabled": true,
+      "bio": "Senior Medical Representative with 6+ years of experience in cardiovascular, endocrine, and general medicine portfolios. Focused on building long-term, evidence-based relationships with healthcare providers across Mumbai West.",
+      "languages": ["English", "Hindi", "Marathi"],
+      "businessAddress": "SureCure Pharma, Bandra West, Mumbai, Maharashtra 400050",
+      "latitude": 19.076,
+      "longitude": 72.8777,
+      "image": "/demo/avatars/representatives/alex-morgan.jpg",
+      "coverImage": "/demo/facilities/hospitals/city-care-exterior.jpg",
+      "verified": true
+    }
+  },
+  "alex-morgan": {
+    "type": "medical-representative",
+    "raw": {
+      "id": "medrep-alex-morgan",
+      "name": "Alex Morgan",
+      "email": "alex.morgan@surecure.test",
+      "professionalTitle": "Senior Medical Representative",
+      "company": "SureCure Pharma",
+      "employeeId": "SC-REP-7721",
+      "therapyAreas": ["Cardiology", "Endocrinology", "General Medicine"],
+      "productSpecialties": ["CardioCare XR", "GlucoBalance", "VitaCore"],
+      "territory": "Mumbai West",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "country": "India",
+      "experienceYears": 6,
+      "businessEmail": "alex.morgan@surecure.test",
+      "businessPhone": "+91 98765 43210",
+      "publicWhatsApp": "+919876543210",
+      "publicWhatsAppEnabled": true,
+      "bio": "Senior Medical Representative with 6+ years of experience in cardiovascular, endocrine, and general medicine portfolios. Focused on building long-term, evidence-based relationships with healthcare providers across Mumbai West.",
+      "languages": ["English", "Hindi", "Marathi"],
+      "businessAddress": "SureCure Pharma, Bandra West, Mumbai, Maharashtra 400050",
+      "latitude": 19.076,
+      "longitude": 72.8777,
+      "image": "/demo/avatars/representatives/alex-morgan.jpg",
+      "coverImage": "/demo/facilities/hospitals/city-care-exterior.jpg",
+      "verified": true
+    }
+  }
+}

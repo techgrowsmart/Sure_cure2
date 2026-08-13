@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SureCure
 
-## Getting Started
+New developers should start with [DEVELOPER_HANDOFF_QUICKSTART.md](DEVELOPER_HANDOFF_QUICKSTART.md). Developers using a MacBook should use [MAC_DEVELOPER_GUIDE.md](MAC_DEVELOPER_GUIDE.md).
 
-First, run the development server:
+SureCure is a multi-role healthcare marketplace and workspace built with Next.js. This repository contains one application source tree shared by development, staging, and production.
+
+## Development
+
+The package manager is npm (`package-lock.json`). Use Node 20.20.1 or another version allowed by `package.json`.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Development data
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The optional Prisma seed creates a deterministic PostgreSQL ecosystem with exactly 600 synthetic accounts and connected platform records.
 
-## Learn More
+```bash
+npm run db:migrate:deploy
+npm run db:seed
+npm run test:seed
+```
 
-To learn more about Next.js, take a look at the following resources:
+`npm run db:reset:development` resets an explicitly disposable development database, reapplies committed migrations, and reseeds it. Seed and reset commands refuse production. See [DEMO_ACCOUNTS.md](./DEMO_ACCOUNTS.md).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Quality checks
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
 
-## Deploy on Vercel
+## Production and Docker
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Read [PRODUCTION_HANDOFF.md](./PRODUCTION_HANDOFF.md) before attempting deployment. It documents external services, secrets, prototype blockers, backups, migrations, AWS, and VPS deployment.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run production:check
+docker build -t surecure:VERSION .
+docker run --rm -p 3000:3000 --env-file /secure/path/surecure.env surecure:VERSION
+```
+
+- Liveness: `GET /api/health`
+- Readiness: `GET /api/ready`
+- Generic deployment examples: [`deploy/`](./deploy/README.md)
+- Production-like services: `compose.production.yml`
+
+Prisma/PostgreSQL migrations use `npm run db:migrate:deploy`. Core Doctors and Thoughts discovery/social/publishing repositories now read PostgreSQL. Remaining local prototype stores outside those migrated domains, Redis integration, object-storage uploads, SMTP/OTP, and production auth remain explicit release blockers.

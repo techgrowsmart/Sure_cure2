@@ -1,26 +1,187 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* SureCure Color System */
+  --primary-dark-green: #173F38;
+  --primary-dark-green-hover: #204B43;
+  --primary-dark-green-light: #254B45;
+  
+  --deep-brand-green: #0B3029;
+  
+  --warm-background: #F8F7F3;
+  --warm-background-alt: #FAF9F6;
+  
+  --patient-sidebar-bg: #F7F6F1;
+  
+  --white-surface: #FFFFFF;
+  
+  --muted-beige: #E9E4DA;
+  --muted-beige-alt: #EFEDE7;
+  --muted-beige-dark: #E5DED0;
+  
+  --soft-healthcare-green: #DCE9E6;
+  --soft-healthcare-green-alt: #C7E8E1;
+  
+  --primary-text: #141716;
+  --primary-text-alt: #111311;
+  
+  --secondary-text: #57544E;
+  --secondary-text-alt: #68645C;
+  
+  --border: #C8CAC5;
+  --border-alt: #DDDCD7;
+  --border-dark: #DFDFDA;
+  
+  --emergency-red: #C93635;
+  --emergency-red-alt: #CF3333;
+  
+  /* Design Tokens */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  
+  --header-height: 64px;
+  --sidebar-width: 260px;
+  --patient-sidebar-width: 260px;
+  --doctor-sidebar-width: 264px;
+  --vendor-sidebar-width: 260px;
+  --ambulance-sidebar-width: 260px;
+  --medical-rep-sidebar-width: 260px;
+  --health-thoughts-width: 320px;
+  --app-header-height: 64px;
+  
+  --shadow-subtle: 0 4px 18px rgba(0, 0, 0, 0.03);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (min-width: 768px) {
+  .app-role-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    align-self: flex-start;
   }
 }
 
+@theme inline {
+  --color-background: var(--warm-background);
+  --color-surface: var(--white-surface);
+  --color-surface-muted: var(--muted-beige);
+  --color-foreground: var(--primary-text);
+  --color-muted-foreground: var(--secondary-text);
+  
+  --color-primary: var(--primary-dark-green);
+  --color-primary-hover: var(--primary-dark-green-hover);
+  --color-primary-light: var(--primary-dark-green-light);
+  --color-deep-brand: var(--deep-brand-green);
+  
+  --color-border: var(--border);
+  --color-danger: var(--emergency-red);
+  --color-danger-alt: var(--emergency-red-alt);
+  --color-success: var(--soft-healthcare-green);
+  
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--warm-background);
+  color: var(--primary-text);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.app-role-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  align-self: start;
+}
+
+.app-sidebar-nav {
+  min-height: 0;
+  overflow-y: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.app-sidebar-nav::-webkit-scrollbar {
+  display: none;
+}
+
+input, button, select, textarea {
+  font-family: inherit;
+}
+
+.health-thoughts-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+.health-thoughts-scroll::-webkit-scrollbar { display: none; }
+
+@media (min-width: 1440px) {
+  :root { --health-thoughts-width: 360px; }
+}
+
+@keyframes surecure-ambulance-drive {
+  0%, 18%, 100% { transform: translateX(0); }
+  45%, 72% { transform: translateX(6px); }
+}
+@keyframes surecure-speed-one {
+  0%, 100% { transform: translateX(6px) scaleX(.72); opacity: .35; }
+  48% { transform: translateX(-3px) scaleX(1); opacity: .92; }
+}
+@keyframes surecure-speed-two {
+  0%, 100% { transform: translateX(10px) scaleX(.82); opacity: .5; }
+  52% { transform: translateX(-5px) scaleX(1.08); opacity: 1; }
+}
+@keyframes surecure-speed-three {
+  0%, 100% { transform: translateX(3px) scaleX(.65); opacity: .3; }
+  46% { transform: translateX(-2px) scaleX(.95); opacity: .82; }
+}
+@keyframes surecure-beacon-pulse {
+  0%, 42%, 100% { opacity: .62; filter: drop-shadow(0 0 0 rgba(240,68,68,0)); }
+  50%, 72% { opacity: 1; filter: drop-shadow(0 0 4px rgba(240,68,68,.72)); }
+}
+@keyframes surecure-beacon-glow {
+  0%, 42%, 100% { opacity: .08; transform: scale(.86); }
+  50%, 72% { opacity: .38; transform: scale(1.22); }
+}
+@keyframes surecure-wheel-turn { to { transform: rotate(360deg); } }
+@keyframes doodle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes emergency-heartbeat {
+  0%, 28%, 46%, 100% { border-color: #E9C9C4; box-shadow: 0 4px 18px rgba(80,35,28,.035), 0 0 0 rgba(201,54,53,0); }
+  32% { border-color: rgba(201,54,53,.82); box-shadow: 0 4px 18px rgba(80,35,28,.05), 0 0 0 3px rgba(201,54,53,.08), 0 0 18px rgba(201,54,53,.16); }
+  38% { border-color: #E9C9C4; box-shadow: 0 4px 18px rgba(80,35,28,.035), 0 0 0 rgba(201,54,53,0); }
+  42% { border-color: rgba(201,54,53,.65); box-shadow: 0 4px 18px rgba(80,35,28,.05), 0 0 0 2px rgba(201,54,53,.06), 0 0 13px rgba(201,54,53,.12); }
+}
+.emergency-heartbeat-ribbon { animation: emergency-heartbeat 3.2s ease-in-out infinite; }
+.surecure-ambulance--animated .surecure-ambulance__vehicle { animation: surecure-ambulance-drive 4.8s cubic-bezier(.45,0,.3,1) infinite; }
+.surecure-ambulance--animated .surecure-speed-line { transform-box: fill-box; transform-origin: right center; }
+.surecure-ambulance--animated .surecure-speed-line--one { animation: surecure-speed-one 1.15s ease-in-out infinite; }
+.surecure-ambulance--animated .surecure-speed-line--two { animation: surecure-speed-two .92s ease-in-out infinite; }
+.surecure-ambulance--animated .surecure-speed-line--three { animation: surecure-speed-three 1.28s ease-in-out infinite; }
+.surecure-ambulance--animated .surecure-ambulance__beacon { animation: surecure-beacon-pulse .9s ease-in-out infinite; }
+.surecure-ambulance--animated .surecure-ambulance__beacon-glow { transform-box: fill-box; transform-origin: center; animation: surecure-beacon-glow .9s ease-in-out infinite; }
+.surecure-ambulance--animated .surecure-ambulance__wheel { transform-box: fill-box; transform-origin: center; animation: surecure-wheel-turn 1.8s linear infinite; }
+.dashboard-doodle { animation: doodle-float 8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .emergency-heartbeat-ribbon, .surecure-ambulance--animated *, .dashboard-doodle { animation: none !important; }
 }

@@ -1,0 +1,4 @@
+import type { SpotlightCampaignStatus } from "./domain";
+const transitions: Record<SpotlightCampaignStatus, SpotlightCampaignStatus[]> = { DRAFT: ["AWAITING_PAYMENT", "CANCELLED"], AWAITING_PAYMENT: ["PAID", "PAYMENT_FAILED", "CANCELLED"], PAID: ["SCHEDULED", "ACTIVE", "REJECTED"], SCHEDULED: ["ACTIVE", "CANCELLED"], ACTIVE: ["PAUSED", "COMPLETED", "CANCELLED"], PAUSED: ["ACTIVE", "CANCELLED"], COMPLETED: [], CANCELLED: [], PAYMENT_FAILED: ["AWAITING_PAYMENT", "CANCELLED"], REJECTED: [] };
+export function canTransitionCampaign(from: SpotlightCampaignStatus, to: SpotlightCampaignStatus) { return transitions[from].includes(to); }
+export function assertCampaignTransition(from: SpotlightCampaignStatus, to: SpotlightCampaignStatus) { if (!canTransitionCampaign(from, to)) throw new Error(`INVALID_CAMPAIGN_TRANSITION:${from}:${to}`); }

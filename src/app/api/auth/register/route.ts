@@ -1,0 +1,8 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/db/prisma";
+import { UserRole } from "@/generated/prisma/enums";
+import { assertSameOrigin } from "@/modules/spotlight/http";
+import { createSession, hashPassword, publicSession } from "@/modules/auth/server";
+const allowed: Set<UserRole> = new Set([UserRole.PATIENT, UserRole.DOCTOR, UserRole.VETERINARIAN, UserRole.MEDICAL_REPRESENTATIVE, UserRole.VENDOR_ADMIN, UserRole.AMBULANCE_USER]);
+export async function POST(request: Request) { try { assertSameOrigin(request); const body = await request.json() as { email?: string; phone?: string; password?: string; displayName?: string; role?: UserRole; city?: string; state?: string }; const email = body.email?.trim().toLowerCase(); if (!email || !body.password || body.password.length < 10 || !body.displayName?.trim() || !body.role || !allowed.has(body.role)) return NextResponse.json({ error: "Valid registration details are required." }, { status: 422 }); const user = await prisma.user.create({ data: { id: `user-${randomUUID()}`, email, phone: body.phone?.trim() || null, passwordHash: hashPassword(body.password), role: body.role, displayName: body.displayName.trim(), city: body.city?.trim() || "Siliguri", state: body.state?.trim() || "West Bengal", dataOrigin: "PLATFORM" } }); await createSession(user.id, request); return NextResponse.json({ session: publicSession(user) }, { status: 201 }); } catch (error) { return NextResponse.json({ error: error instanceof Error && error.message.includes("Unique") ? "Account already exists." : "Registration failed." }, { status: 400 }); } }

@@ -1,0 +1,68 @@
+import { MedicalReport } from "@/types";
+
+export const mockReports: MedicalReport[] = [
+  {
+    id: "rep-001",
+    title: "Complete Blood Count (CBC)",
+    provider: "Metro Diagnostic Lab",
+    category: "blood-test",
+    date: "2024-01-08",
+    status: "ready",
+  },
+  {
+    id: "rep-002",
+    title: "Chest X-Ray",
+    provider: "Downtown Medical Center",
+    category: "radiology",
+    date: "2024-01-05",
+    status: "ready",
+  },
+  {
+    id: "rep-003",
+    title: "Lipid Profile",
+    provider: "Metro Diagnostic Lab",
+    category: "blood-test",
+    date: "2024-01-10",
+    status: "pending",
+  },
+  {
+    id: "rep-004",
+    title: "ECG Report",
+    provider: "Heart Care Institute",
+    category: "cardiology",
+    date: "2024-01-12",
+    status: "ready",
+  },
+  {
+    id: "rep-005",
+    title: "Prescription - Hypertension Medication",
+    provider: "Dr. Patricia Moore",
+    category: "prescription",
+    date: "2024-01-12",
+    status: "ready",
+  },
+  {
+    id: "rep-006",
+    title: "Consultation Notes - Physical Therapy",
+    provider: "Dr. James Chen",
+    category: "consultation",
+    date: "2024-01-15",
+    status: "ready",
+  },
+  {
+    id: "rep-007",
+    title: "Thyroid Function Test",
+    provider: "Metro Diagnostic Lab",
+    category: "pathology",
+    date: "2024-01-14",
+    status: "pending",
+  },
+  {
+    id: "rep-008",
+    title: "MRI - Knee Joint",
+    provider: "Downtown Medical Center",
+    category: "radiology",
+    date: "2024-01-02",
+    status: "ready",
+  },
+];

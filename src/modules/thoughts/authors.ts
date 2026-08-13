@@ -1,0 +1,5 @@
+import { getPromotableEntity } from "@/modules/spotlight/entities";
+import type { ThoughtAuthorRecord } from "@/lib/thoughts/store";
+import type { ThoughtAuthorType } from "@/types/thoughts";
+function mapType(type: string): ThoughtAuthorType { const types: Record<string, ThoughtAuthorType> = { DOCTOR: "doctor", VETERINARIAN: "veterinarian", HOSPITAL: "hospital", CLINIC: "clinic", LAB: "lab", DIAGNOSTIC_CENTRE: "diagnostic-centre", PHARMACY: "pharmacy", BLOOD_BANK: "blood-bank", AMBULANCE_PROVIDER: "ambulance-provider", MEDICAL_REPRESENTATIVE: "medical-representative" }; return types[type] ?? "verified-health-institution"; }
+export function resolveThoughtAuthor(id: string, fallback?: ThoughtAuthorRecord): ThoughtAuthorRecord | undefined { const entity = getPromotableEntity(id); if (!entity) return fallback; return { id: entity.id, type: mapType(entity.type), name: entity.name, credential: entity.category, image: entity.image ?? fallback?.image ?? "/demo/avatars/doctors/default-doctor.jpg", verified: entity.verified, profileHref: entity.profileHref }; }
